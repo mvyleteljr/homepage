@@ -1,10 +1,10 @@
+use crate::models::{CreateReminderRequest, Reminder, UpdateReminderRequest};
+use crate::state::AppState;
 use axum::{
     extract::{Path, State},
     http::StatusCode,
     Json,
 };
-use crate::state::AppState;
-use crate::models::{Reminder, CreateReminderRequest, UpdateReminderRequest};
 
 /// List all reminders, ordered by most recent first
 pub async fn list_reminders(
@@ -13,13 +13,16 @@ pub async fn list_reminders(
     let reminders = sqlx::query_as::<_, Reminder>(
         "SELECT id, content, completed, created_at, updated_at 
          FROM reminders 
-         ORDER BY created_at DESC"
+         ORDER BY created_at DESC",
     )
     .fetch_all(&state.pool)
     .await
     .map_err(|e| {
         eprintln!("Database error: {}", e);
-        (StatusCode::INTERNAL_SERVER_ERROR, "Failed to fetch reminders".to_string())
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Failed to fetch reminders".to_string(),
+        )
     })?;
 
     Ok(Json(reminders))
@@ -31,20 +34,24 @@ pub async fn create_reminder(
     Json(payload): Json<CreateReminderRequest>,
 ) -> Result<(StatusCode, Json<Reminder>), (StatusCode, String)> {
     // Validate input
-    payload.validate()
+    payload
+        .validate()
         .map_err(|e| (StatusCode::BAD_REQUEST, e))?;
 
     let reminder = sqlx::query_as::<_, Reminder>(
         "INSERT INTO reminders (content) 
          VALUES ($1) 
-         RETURNING id, content, completed, created_at, updated_at"
+         RETURNING id, content, completed, created_at, updated_at",
     )
     .bind(&payload.content)
     .fetch_one(&state.pool)
     .await
     .map_err(|e| {
         eprintln!("Database error: {}", e);
-        (StatusCode::INTERNAL_SERVER_ERROR, "Failed to create reminder".to_string())
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            "Failed to create reminder".to_string(),
+        )
     })?;
 
     Ok((StatusCode::CREATED, Json(reminder)))
@@ -57,7 +64,8 @@ pub async fn update_reminder(
     Json(payload): Json<UpdateReminderRequest>,
 ) -> Result<Json<Reminder>, (StatusCode, String)> {
     // Validate input
-    payload.validate()
+    payload
+        .validate()
         .map_err(|e| (StatusCode::BAD_REQUEST, e))?;
 
     let mut query_builder = sqlx::QueryBuilder::new("UPDATE reminders SET ");
@@ -86,12 +94,16 @@ pub async fn update_reminder(
     query_builder.push_bind(id);
     query_builder.push(" RETURNING id, content, completed, created_at, updated_at");
 
-    let reminder = query_builder.build_query_as::<Reminder>()
+    let reminder = query_builder
+        .build_query_as::<Reminder>()
         .fetch_optional(&state.pool)
         .await
         .map_err(|e| {
             eprintln!("Database error: {}", e);
-            (StatusCode::INTERNAL_SERVER_ERROR, "Failed to update reminder".to_string())
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Failed to update reminder".to_string(),
+            )
         })?
         .ok_or_else(|| (StatusCode::NOT_FOUND, "Reminder not found".to_string()))?;
 
@@ -109,7 +121,10 @@ pub async fn delete_reminder(
         .await
         .map_err(|e| {
             eprintln!("Database error: {}", e);
-            (StatusCode::INTERNAL_SERVER_ERROR, "Failed to delete reminder".to_string())
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "Failed to delete reminder".to_string(),
+            )
         })?;
 
     if result.rows_affected() == 0 {

@@ -10,7 +10,7 @@ use anyhow::Result;
 use config::Config;
 use state::AppState;
 use std::sync::Arc;
-use tower_http::cors::{CorsLayer, Any};
+use tower_http::cors::{Any, CorsLayer};
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -34,18 +34,17 @@ async fn main() -> Result<()> {
     };
 
     // Create router with CORS
-    let app = routes::create_router(state)
-        .layer(
-            CorsLayer::new()
-                .allow_origin(Any)
-                .allow_methods(Any)
-                .allow_headers(Any),
-        );
+    let app = routes::create_router(state).layer(
+        CorsLayer::new()
+            .allow_origin(Any)
+            .allow_methods(Any)
+            .allow_headers(Any),
+    );
 
     // Start server
     let addr = std::net::SocketAddr::from(([0, 0, 0, 0], config.port));
     println!("🚀 Server running on http://{}", addr);
-    
+
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, app).await?;
 

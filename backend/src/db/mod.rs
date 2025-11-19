@@ -13,7 +13,7 @@ pub async fn create_pool(database_url: &str) -> Result<PgPool> {
 
 pub async fn run_migrations(pool: &PgPool) -> Result<()> {
     let schema = include_str!("schema.sql");
-    
+
     // Split by semicolons and execute each statement separately
     for statement in schema.split(';') {
         let trimmed = statement.trim();

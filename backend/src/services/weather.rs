@@ -23,8 +23,11 @@ pub async fn fetch_weather(config: &Arc<Config>) -> Result<WeatherResponse> {
         .await?;
 
     // Map to frontend response
-    let weather = resp.weather.first().ok_or_else(|| anyhow!("No weather condition found"))?;
-    
+    let weather = resp
+        .weather
+        .first()
+        .ok_or_else(|| anyhow!("No weather condition found"))?;
+
     Ok(WeatherResponse {
         temp: resp.main.temp.round(),
         condition: weather.main.clone(),

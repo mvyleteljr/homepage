@@ -1,9 +1,9 @@
+use crate::handlers;
+use crate::state::AppState;
 use axum::{
-    routing::{get, post, patch, delete, put},
+    routing::{delete, get, patch, post, put},
     Router,
 };
-use crate::state::AppState;
-use crate::handlers;
 
 pub fn create_router(state: AppState) -> Router {
     Router::new()
@@ -12,15 +12,15 @@ pub fn create_router(state: AppState) -> Router {
         .route("/api/notes", post(handlers::notes::create_note))
         .route("/api/notes/:id", patch(handlers::notes::update_note))
         .route("/api/notes/:id", delete(handlers::notes::delete_note))
-        
         // Reminders routes
         .route("/api/reminders", get(handlers::reminders::list_reminders))
         .route("/api/reminders", post(handlers::reminders::create_reminder))
-        .route("/api/reminders/:id", put(handlers::reminders::update_reminder).delete(handlers::reminders::delete_reminder))
-        
+        .route(
+            "/api/reminders/:id",
+            put(handlers::reminders::update_reminder).delete(handlers::reminders::delete_reminder),
+        )
         // Weather route
         .route("/api/weather", get(handlers::weather::get_weather))
-
         // Shared state
         .with_state(state)
 }
